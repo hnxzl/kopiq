@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '../controllers/auth_controller.dart';
 import '../utils/color_palette.dart';
-import '../controllers/coffee_controller.dart';
-import '../controllers/theme_controller.dart';
 import 'main_navigation.dart';
+import 'admin/admin_dashboard_page.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -47,19 +47,15 @@ class _SplashScreenState extends State<SplashScreen>
     // Navigate to main page after animation
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
-        try {
-          // Ensure controllers are initialized
-          Get.find<CoffeeController>();
-          Get.find<ThemeController>();
-          
+        // Check if user is admin
+        final authController = Get.find<AuthController>();
+        if (authController.isAdmin.value) {
           Get.off(
-            () => const MainNavigation(),
+            () => const AdminDashboardPage(),
             transition: Transition.fadeIn,
             duration: const Duration(milliseconds: 500),
           );
-        } catch (e) {
-          // If controllers not found, navigate anyway
-          // Controllers will be lazy initialized
+        } else {
           Get.off(
             () => const MainNavigation(),
             transition: Transition.fadeIn,

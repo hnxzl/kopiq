@@ -3,7 +3,10 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../controllers/cart_controller.dart';
+import '../services/notification_service.dart';
 import '../utils/color_palette.dart';
+
+final _notifCart = NotificationService();
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
@@ -47,7 +50,9 @@ class CartPage extends StatelessWidget {
                       child: Icon(
                         FontAwesomeIcons.arrowLeft,
                         size: 20,
-                        color: isDark ? ColorPalette.latte : ColorPalette.espresso,
+                        color: isDark
+                            ? ColorPalette.latte
+                            : ColorPalette.espresso,
                       ),
                     ),
                   ),
@@ -57,7 +62,9 @@ class CartPage extends StatelessWidget {
                     style: GoogleFonts.poppins(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? ColorPalette.latte : ColorPalette.espresso,
+                      color: isDark
+                          ? ColorPalette.latte
+                          : ColorPalette.espresso,
                     ),
                   ),
                   const Spacer(),
@@ -73,9 +80,7 @@ class CartPage extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                           middleText: 'Yakin ingin mengosongkan keranjang?',
-                          middleTextStyle: GoogleFonts.inter(
-                            fontSize: 14,
-                          ),
+                          middleTextStyle: GoogleFonts.inter(fontSize: 14),
                           textCancel: 'Batal',
                           textConfirm: 'Hapus',
                           confirmTextColor: Colors.white,
@@ -130,7 +135,9 @@ class CartPage extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? ColorPalette.latte : ColorPalette.espresso,
+                            color: isDark
+                                ? ColorPalette.latte
+                                : ColorPalette.espresso,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -223,7 +230,9 @@ class CartPage extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? ColorPalette.latte : ColorPalette.espresso,
+                            color: isDark
+                                ? ColorPalette.latte
+                                : ColorPalette.espresso,
                           ),
                         ),
                       ],
@@ -237,7 +246,9 @@ class CartPage extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? ColorPalette.latte : ColorPalette.espresso,
+                            color: isDark
+                                ? ColorPalette.latte
+                                : ColorPalette.espresso,
                           ),
                         ),
                         Text(
@@ -255,14 +266,9 @@ class CartPage extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () {
-                          Get.snackbar(
-                            'Info',
-                            'Fitur checkout belum tersedia',
-                            snackPosition: SnackPosition.BOTTOM,
-                            backgroundColor: ColorPalette.mocha,
-                            colorText: Colors.white,
-                            margin: const EdgeInsets.all(16),
-                            borderRadius: 16,
+                          _notifCart.showInfo(
+                            title: 'Info',
+                            message: 'Fitur checkout belum tersedia',
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -276,10 +282,7 @@ class CartPage extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
-                              FontAwesomeIcons.creditCard,
-                              size: 18,
-                            ),
+                            const Icon(FontAwesomeIcons.creditCard, size: 18),
                             const SizedBox(width: 12),
                             Text(
                               'Checkout',
@@ -441,9 +444,7 @@ class _CartItemCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                       middleText: 'Hapus ${item.coffee.name} dari keranjang?',
-                      middleTextStyle: GoogleFonts.inter(
-                        fontSize: 14,
-                      ),
+                      middleTextStyle: GoogleFonts.inter(fontSize: 14),
                       textCancel: 'Batal',
                       textConfirm: 'Hapus',
                       confirmTextColor: Colors.white,

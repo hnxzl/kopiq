@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import '../models/coffee.dart';
+import '../models/coffee_model.dart';
+import 'favorite_controller.dart';
 
 class CoffeeController extends GetxController {
   var favorites = <Coffee>[].obs;
@@ -7,11 +9,35 @@ class CoffeeController extends GetxController {
   var selectedCategory = 'Semua'.obs;
   var searchQuery = ''.obs;
 
-  void toggleFavorite(Coffee coffee) {
-    if (favorites.any((c) => c.id == coffee.id)) {
-      favorites.removeWhere((c) => c.id == coffee.id);
-    } else {
-      favorites.add(coffee);
+  void toggleFavorite(Coffee coffee) async {
+    try {
+      final favCtrl = Get.find<FavoriteController>();
+      final model = CoffeeModel(
+        id: coffee.id,
+        name: coffee.name,
+        origin: coffee.origin,
+        flavor: coffee.flavor,
+        acidity: coffee.acidity,
+        imageUrl: coffee.image,
+        price: coffee.price,
+        description: coffee.description,
+      );
+
+      await favCtrl.toggleFavorite(model);
+      if (favCtrl.isFavorite(model.id)) {
+        if (!favorites.any((c) => c.id == coffee.id)) {
+          favorites.add(coffee);
+        }
+      } else {
+        favorites.removeWhere((c) => c.id == coffee.id);
+      }
+      return;
+    } catch (_) {
+      if (favorites.any((c) => c.id == coffee.id)) {
+        favorites.removeWhere((c) => c.id == coffee.id);
+      } else {
+        favorites.add(coffee);
+      }
     }
   }
 
@@ -35,14 +61,13 @@ class CoffeeController extends GetxController {
     searchQuery.value = query;
   }
 
-  // Get filtered coffee list based on selected category
   List<Coffee> getFilteredCoffee(List<Coffee> coffeeList) {
     final selectedCat = selectedCategory.value;
-    
+
     if (selectedCat == 'Semua') {
       return coffeeList;
     }
-    
+
     return coffeeList.where((coffee) {
       if (selectedCat == 'Arabica') {
         return coffee.name.toLowerCase().contains('arabica');

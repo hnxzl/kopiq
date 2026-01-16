@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
 import '../models/coffee.dart';
+import '../services/notification_service.dart';
 
 class CartItem {
   final Coffee coffee;
@@ -11,39 +11,27 @@ class CartItem {
 
 class CartController extends GetxController {
   var cartItems = <CartItem>[].obs;
+  final _notif = NotificationService();
 
   void addToCart(Coffee coffee) {
-    // Check if item already exists
-    final existingIndex = cartItems.indexWhere((item) => item.coffee.id == coffee.id);
-    
+    final existingIndex = cartItems.indexWhere(
+      (item) => item.coffee.id == coffee.id,
+    );
+
     if (existingIndex != -1) {
-      // Increase quantity
       cartItems[existingIndex].quantity++;
       cartItems.refresh();
-      
-      Get.snackbar(
-        'Ditambahkan',
-        '${coffee.name} (${cartItems[existingIndex].quantity}x)',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF81C784),
-        colorText: const Color(0xFFFFFFFF),
-        margin: const EdgeInsets.all(16),
-        borderRadius: 16,
-        duration: const Duration(seconds: 2),
+
+      _notif.showSuccess(
+        title: 'Ditambahkan',
+        message: '${coffee.name} (${cartItems[existingIndex].quantity}x)',
       );
     } else {
-      // Add new item
       cartItems.add(CartItem(coffee: coffee, quantity: 1));
-      
-      Get.snackbar(
-        'Berhasil',
-        '${coffee.name} ditambahkan ke keranjang',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF81C784),
-        colorText: const Color(0xFFFFFFFF),
-        margin: const EdgeInsets.all(16),
-        borderRadius: 16,
-        duration: const Duration(seconds: 2),
+
+      _notif.showSuccess(
+        title: 'Berhasil',
+        message: '${coffee.name} ditambahkan ke keranjang',
       );
     }
   }
@@ -61,7 +49,10 @@ class CartController extends GetxController {
   }
 
   double get totalPrice {
-    return cartItems.fold(0.0, (sum, item) => sum + (item.coffee.price * item.quantity));
+    return cartItems.fold(
+      0.0,
+      (sum, item) => sum + (item.coffee.price * item.quantity),
+    );
   }
 
   bool isInCart(Coffee coffee) {
@@ -69,7 +60,9 @@ class CartController extends GetxController {
   }
 
   int getQuantity(Coffee coffee) {
-    final item = cartItems.firstWhereOrNull((item) => item.coffee.id == coffee.id);
+    final item = cartItems.firstWhereOrNull(
+      (item) => item.coffee.id == coffee.id,
+    );
     return item?.quantity ?? 0;
   }
 }

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../controllers/coffee_controller.dart';
+import '../controllers/favorite_controller.dart';
+import '../models/coffee_model.dart';
 import '../utils/color_palette.dart';
+import '../utils/model_adapters.dart';
 import 'detail_page.dart';
 
 class FavoritesPage extends StatelessWidget {
@@ -11,8 +13,13 @@ class FavoritesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<CoffeeController>();
+    final favController = Get.find<FavoriteController>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Fetch favorites when page opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      favController.fetchFavorites();
+    });
 
     return Scaffold(
       body: SafeArea(
@@ -30,19 +37,19 @@ class FavoritesPage extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             // Content
             Expanded(
               child: Obx(() {
-                if (controller.favorites.isEmpty) {
+                if (favController.favorites.isEmpty) {
                   return _EmptyFavorites();
                 }
-                
+
                 return ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: controller.favorites.length,
+                  itemCount: favController.favorites.length,
                   itemBuilder: (context, index) {
-                    final coffee = controller.favorites[index];
+                    final coffee = favController.favorites[index];
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: _FavoriteCard(coffee: coffee),
@@ -98,7 +105,6 @@ class _EmptyFavorites extends StatelessWidget {
               style: GoogleFonts.inter(
                 fontSize: 14,
                 color: ColorPalette.textLight,
-                height: 1.5,
               ),
             ),
           ),
@@ -109,18 +115,18 @@ class _EmptyFavorites extends StatelessWidget {
 }
 
 class _FavoriteCard extends StatelessWidget {
-  final dynamic coffee;
+  final CoffeeModel coffee;
 
   const _FavoriteCard({required this.coffee});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<CoffeeController>();
+    final favController = Get.find<FavoriteController>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
       onTap: () => Get.to(
-        () => DetailPage(coffee: coffee),
+        () => DetailPage(coffee: coffeeModelToCoffee(coffee)),
         transition: Transition.fadeIn,
       ),
       child: Container(
@@ -146,7 +152,7 @@ class _FavoriteCard extends StatelessWidget {
                 bottomLeft: Radius.circular(20),
               ),
               child: Image.network(
-                coffee.image,
+                coffee.imageUrl,
                 width: 100,
                 height: 120,
                 fit: BoxFit.cover,
@@ -164,7 +170,7 @@ class _FavoriteCard extends StatelessWidget {
                 },
               ),
             ),
-            
+
             // Content
             Expanded(
               child: Padding(
@@ -229,12 +235,12 @@ class _FavoriteCard extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             // Remove button
             Padding(
               padding: const EdgeInsets.all(16),
               child: GestureDetector(
-                onTap: () => controller.toggleFavorite(coffee),
+                onTap: () => favController.toggleFavorite(coffee),
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
